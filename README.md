@@ -7,4 +7,4 @@ Web estática de una sola página (`index.html`), servida con GitHub Pages desde
 - `muchotrasto-2027.mp4`: el vídeo que sale en la tele.
 - `trastitos.mp3`: la voz en off de «Trastitos de hierro y plomo».
 - `poster.jpg`: carátula del vídeo.
-- `portada-reto.jpg`: imagen que se ve al compartir el enlace.
+- `portada-lanzamiento.jpg`: imagen que se ve al compartir el enlace.
