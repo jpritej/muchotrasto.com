@@ -61,7 +61,7 @@ button:focus-visible,a:focus-visible{outline:4px solid #1d4fd8;outline-offset:3p
 <body data-paso="0">
 <div style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; color: #111; min-height: 100vh; background-color: #08603d; overflow-x: clip; display: flex; flex-direction: column">
 
-<audio id="voz" src="trastitos.mp3?v=2" preload="auto"></audio>
+<audio id="voz" src="trastitos.mp3?v=3" preload="auto"></audio>
 <div role="status" style="position: sticky; top: 0; z-index: 20; box-sizing: border-box; min-height: 58px; background: #ffee00; color: #111; border-bottom: 4px solid #111; padding: 8px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 19px; line-height: 1.2; font-weight: 700"><span style="flex: none; background: #111; color: #ffee00; padding: 5px 10px; font-size: 16px" id="paso">Paso 1 de 3</span><span id="orden">Pulsa el botón rojo</span></div>
 <div class="si" data-ver="0 4">
 <div style="flex: 1; display: flex; flex-direction: column; background-color: #08603d; background-image: radial-gradient(circle at 16px 16px, #04402a 0 3px, #d9b65a 3.5px 6px, transparent 6.5px), linear-gradient(90deg, transparent 14px, #0b7a4e 14px 18px, transparent 18px); background-size: 72px 72px, 144px 144px">
@@ -263,7 +263,7 @@ const pasos = [
 ];
 let paso = 0;
 // Presentación del paso 3: [segundo, fase], a la par que la voz
-const guion = [[3.4, 2], [4.4, 3], [6.75, 0], [7.05, 0], [7.2, 4], [8.9, 5], [11.7, 6], [15.7, 7]];
+const guion = [[3.4, 2], [4.4, 3], [6.75, 0], [7.05, 0], [7.2, 4], [12.94, 5], [15.88, 6], [19.1, 7]];
 let relojes = [], nevando = 0;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 function fase(n) {
