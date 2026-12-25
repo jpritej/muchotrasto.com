@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¡Feliz trasto nuevo 2027!</title>
+<title>Muchotrasto. El futuro, hoy.</title>
 <meta name="description" content="Presentamos con orgullo el proyecto en el que hemos invertido todos nuestros ahorros.">
-<meta name="theme-color" content="#ffee00">
+<meta name="theme-color" content="#0b0e13">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muchotrasto.com/">
 <meta property="og:title" content="Muchotrasto. El futuro, hoy.">
@@ -45,6 +45,19 @@ a{color:#0000d6}a:hover{color:#c4007a}
 .mt-grande{position:fixed;inset:0;z-index:50;background:#000}
 @media (min-width:900px){.mt-feliz{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:40px;align-items:center}.mt-feliz .mt-tele{grid-column:2;grid-row:1/3}.mt-feliz h1{align-self:end}.mt-feliz .mt-pie{align-self:start}}
 @media (prefers-reduced-motion:reduce){.mt-roll,.mt-shake,.mt-spin,.mt-pop,.mt-late,.mt-bob,.mt-fuego,.mt-golpe,.mt-p1,.mt-p2{animation:none}}
+@font-face{font-family:Jost;font-weight:300;font-display:swap;src:url(letras/jost-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(letras/jost-latin-500-normal.woff2) format('woff2')}
+#antesala{position:fixed;inset:0;z-index:100;box-sizing:border-box;width:100%;padding:24px 24px 40px;border:0;cursor:pointer;background:#0b0e13;color:#fff;font-family:Jost,'Avenir Next','Helvetica Neue',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px);text-align:center}
+#antesala[hidden]{display:none}
+#antesala img{width:min(100%,44vh,420px);height:auto;flex:0 1 auto;min-height:0}
+#antesala b{display:block;font-weight:500;font-size:clamp(46px,13vw,92px);line-height:1;letter-spacing:-1px}
+#antesala i{display:block;font-style:normal;font-weight:300;font-size:clamp(25px,6.6vw,44px);line-height:1.2;color:#cfd6df;margin-top:10px}
+#antesala u{text-decoration:none;font-weight:500;font-size:22px;line-height:1;color:#0b0e13;background:#fff;border-radius:40px;padding:19px 54px 21px}
+#antesala s{text-decoration:none;font-weight:300;font-size:17px;color:#cfd6df}
+#musica{position:fixed;right:10px;bottom:10px;z-index:15;width:52px;height:52px;padding:0;cursor:pointer;background:#c6c6c6;border:4px outset #f2f2f2;display:none;align-items:center;justify-content:center}
+[data-paso="0"] #musica,[data-paso="4"][data-fin] #musica{display:flex}
+#musica[aria-pressed="false"] #tachado{display:none}
+@media (min-width:900px){#antesala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:40px;padding:0 8vw;text-align:left;justify-items:start}#antesala img{grid-column:2;grid-row:1/5;width:100%;max-width:600px;align-self:center;justify-self:center}#antesala span{grid-row:2}#antesala u{grid-row:3}#antesala s{grid-row:4;align-self:start}}
 .fuera{visibility:hidden}.fuera,.fuera *{animation:none!important}
 #cabecera{position:fixed;inset:0;z-index:10;overflow:hidden;background:#111;color:#fff;text-align:center;box-shadow:0 0 0 60px #111}
 #cabecera[hidden],#cabecera>[hidden]{display:none}
@@ -59,6 +72,9 @@ button:focus-visible,a:focus-visible{outline:4px solid #1d4fd8;outline-offset:3p
 </style>
 </head>
 <body data-paso="0">
+<button type="button" id="antesala" data-haz="entrar"><img src="tela.jpg" width="1200" height="1260" alt=""><span><b>Muchotrasto</b><i>El futuro, hoy.</i></span><u>Entrar</u><s>Mejor con sonido</s></button>
+<audio id="cancion" src="cancion.mp3" preload="auto" loop></audio>
+<button type="button" id="musica" data-haz="silenciar" aria-pressed="false" aria-label="Quitar la música"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M11 23V6L25 3V20" fill="none" stroke="#111" stroke-width="3"></path><ellipse cx="7.5" cy="23" rx="4.500" ry="3.500" fill="#111"></ellipse><ellipse cx="21.500" cy="20" rx="4.500" ry="3.500" fill="#111"></ellipse><path id="tachado" d="M3 3L27 27" stroke="#d40026" stroke-width="4"></path></svg></button>
 <div style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; color: #111; min-height: 100vh; background-color: #08603d; overflow-x: clip; display: flex; flex-direction: column">
 
 <audio id="voz" src="trastitos.mp3?v=3" preload="auto"></audio>
@@ -253,7 +269,26 @@ button:focus-visible,a:focus-visible{outline:4px solid #1d4fd8;outline-offset:3p
 </div>
 <script>
 const $ = (id) => document.getElementById(id);
-const video = $('video'), voz = $('voz');
+const video = $('video'), voz = $('voz'), cancion = $('cancion');
+// La canción suena en la portada y cuando acaba el vídeo. Al irse la luz, se apaga como un tocadiscos.
+let muda = false, apagon = 0;
+function sonar(desdeElPrincipio) {
+  clearInterval(apagon); apagon = 0;
+  cancion.playbackRate = 1;
+  if (desdeElPrincipio) cancion.currentTime = 0;
+  if (!muda) poner(cancion);
+}
+function irseLaLuz() {
+  let v = 1;
+  cancion.preservesPitch = cancion.webkitPreservesPitch = false;
+  clearInterval(apagon);
+  apagon = setInterval(() => {
+    v -= 0.09;
+    if (v > 0.5) { cancion.playbackRate = v; return; }
+    clearInterval(apagon); apagon = 0; cancion.pause(); cancion.playbackRate = 1;
+  }, 90);
+}
+const tocaMusica = () => $('antesala').hidden && (paso === 0 || (paso === 4 && video.ended));
 const pasos = [
   ['Paso 1 de 3', 'Pulsa el botón rojo'],
   ['Paso 2 de 3', 'Sube la palanca roja'],
@@ -309,16 +344,29 @@ function ir(n) {
   if (n === 3) presentar();
 }
 const haz = {
-  enchufar: () => ir(1),
+  entrar: () => {
+    $('antesala').hidden = true;
+    document.title = '¡Feliz trasto nuevo 2027!';
+    document.querySelector('meta[name="theme-color"]').content = '#ffee00';
+    sonar(true);
+  },
+  silenciar: () => {
+    muda = !muda;
+    $('musica').setAttribute('aria-pressed', muda);
+    if (muda) cancion.pause(); else if (tocaMusica()) sonar();
+  },
+  enchufar: () => { irseLaLuz(); ir(1); },
   subir: () => { if (paso === 2) { voz.currentTime = 0; poner(voz); } ir(paso + 1); },
   verVideo: () => { voz.pause(); ir(4); video.currentTime = 0; poner(video); },
   tocar: () => { if (video.paused) poner(video); else video.pause(); },
   ampliar: () => { const si = $('caja').className !== 'mt-grande'; grande(si); if (si) poner(video); },
-  reiniciar: () => { video.pause(); grande(false); ir(0); }
+  reiniciar: () => { video.pause(); grande(false); ir(0); sonar(true); }
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-haz]'); if (b) haz[b.dataset.haz](); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') grande(false); });
-video.onplay = () => { $('play').style.opacity = 0; };
+video.onplay = () => { $('play').style.opacity = 0; delete document.body.dataset.fin; cancion.pause(); };
+video.onended = () => { document.body.dataset.fin = ''; sonar(true); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancion.pause(); else if (tocaMusica()) sonar(); });
 video.onpause = () => { $('play').style.opacity = 1; };
 ir(0);
 </script>
