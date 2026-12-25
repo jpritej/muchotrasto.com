@@ -54,8 +54,8 @@ a{color:#0000d6}a:hover{color:#c4007a}
 #antesala i{display:block;font-style:normal;font-weight:300;font-size:clamp(25px,6.6vw,44px);line-height:1.2;color:#cfd6df;margin-top:10px}
 #antesala u{text-decoration:none;font-weight:500;font-size:22px;line-height:1;color:#0b0e13;background:#fff;border-radius:40px;padding:19px 54px 21px}
 #antesala s{text-decoration:none;font-weight:300;font-size:17px;color:#cfd6df}
-#musica{position:fixed;right:10px;bottom:10px;z-index:15;width:52px;height:52px;padding:0;cursor:pointer;background:#c6c6c6;border:4px outset #f2f2f2;display:none;align-items:center;justify-content:center}
-[data-paso="0"] #musica,[data-paso="4"][data-fin] #musica{display:flex}
+#musica{position:fixed;right:10px;bottom:10px;z-index:15;width:52px;height:52px;padding:0;cursor:pointer;background:#c6c6c6;border:4px outset #f2f2f2;align-items:center;justify-content:center}
+#musica{display:flex}[data-paso="4"]:not([data-fin]) #musica{display:none}
 #musica[aria-pressed="false"] #tachado{display:none}
 @media (min-width:900px){#antesala{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:40px;padding:0 8vw;text-align:left;justify-items:start}#antesala img{grid-column:2;grid-row:1/5;width:100%;max-width:600px;align-self:center;justify-self:center}#antesala span{grid-row:2}#antesala u{grid-row:3}#antesala s{grid-row:4;align-self:start}}
 .fuera{visibility:hidden}.fuera,.fuera *{animation:none!important}
@@ -74,10 +74,11 @@ button:focus-visible,a:focus-visible{outline:4px solid #1d4fd8;outline-offset:3p
 <body data-paso="0">
 <button type="button" id="antesala" data-haz="entrar"><img src="tela.jpg" width="1200" height="1260" alt=""><span><b>Muchotrasto</b><i>El futuro, hoy.</i></span><u>Entrar</u><s>Mejor con sonido</s></button>
 <audio id="cancion" src="cancion.mp3" preload="auto" loop></audio>
+<audio id="bajita" src="cancion-bajita.mp3" preload="none" loop></audio>
 <button type="button" id="musica" data-haz="silenciar" aria-pressed="false" aria-label="Quitar la música"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M11 23V6L25 3V20" fill="none" stroke="#111" stroke-width="3"></path><ellipse cx="7.5" cy="23" rx="4.500" ry="3.500" fill="#111"></ellipse><ellipse cx="21.500" cy="20" rx="4.500" ry="3.500" fill="#111"></ellipse><path id="tachado" d="M3 3L27 27" stroke="#d40026" stroke-width="4"></path></svg></button>
 <div style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; color: #111; min-height: 100vh; background-color: #08603d; overflow-x: clip; display: flex; flex-direction: column">
 
-<audio id="voz" src="trastitos.mp3?v=3" preload="auto"></audio>
+<audio id="voz" src="trastitos.mp3?v=4" preload="auto"></audio>
 <div role="status" style="position: sticky; top: 0; z-index: 20; box-sizing: border-box; min-height: 58px; background: #ffee00; color: #111; border-bottom: 4px solid #111; padding: 8px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 19px; line-height: 1.2; font-weight: 700"><span style="flex: none; background: #111; color: #ffee00; padding: 5px 10px; font-size: 16px" id="paso">Paso 1 de 3</span><span id="orden">Pulsa el botón rojo</span></div>
 <div class="si" data-ver="0 4">
 <div style="flex: 1; display: flex; flex-direction: column; background-color: #08603d; background-image: radial-gradient(circle at 16px 16px, #04402a 0 3px, #d9b65a 3.5px 6px, transparent 6.5px), linear-gradient(90deg, transparent 14px, #0b7a4e 14px 18px, transparent 18px); background-size: 72px 72px, 144px 144px">
@@ -270,25 +271,39 @@ button:focus-visible,a:focus-visible{outline:4px solid #1d4fd8;outline-offset:3p
 <script>
 const $ = (id) => document.getElementById(id);
 const video = $('video'), voz = $('voz'), cancion = $('cancion');
-// La canción suena en la portada y cuando acaba el vídeo. Al irse la luz, se apaga como un tocadiscos.
-let muda = false, apagon = 0;
+// La canción suena sin parar desde que se entra hasta que se pone el vídeo, y vuelve cuando acaba.
+// Mientras habla el locutor va bajita. El iPhone no deja cambiar el volumen: ahí se pasa a un archivo ya bajado.
+const bajita = $('bajita'), BAJO = 0.22;
+cancion.volume = 0.5;
+const hayVolumen = cancion.volume === 0.5;
+cancion.volume = 1;
+let muda = false, baja = false, fundido = 0;
+const actual = () => (baja && !hayVolumen ? bajita : cancion);
 function sonar(desdeElPrincipio) {
-  clearInterval(apagon); apagon = 0;
-  cancion.playbackRate = 1;
-  if (desdeElPrincipio) cancion.currentTime = 0;
-  if (!muda) poner(cancion);
+  if (desdeElPrincipio) actual().currentTime = 0;
+  if (!muda) poner(actual());
 }
-function irseLaLuz() {
-  let v = 1;
-  cancion.preservesPitch = cancion.webkitPreservesPitch = false;
-  clearInterval(apagon);
-  apagon = setInterval(() => {
-    v -= 0.09;
-    if (v > 0.5) { cancion.playbackRate = v; return; }
-    clearInterval(apagon); apagon = 0; cancion.pause(); cancion.playbackRate = 1;
-  }, 90);
+function callar() { cancion.pause(); bajita.pause(); }
+function bajar(si) {
+  if (si === baja) return;
+  const antes = actual();
+  baja = si;
+  if (hayVolumen) {
+    clearInterval(fundido);
+    const meta = si ? BAJO : 1;
+    fundido = setInterval(() => {
+      const d = meta - cancion.volume;
+      if (Math.abs(d) < 0.05) { cancion.volume = meta; clearInterval(fundido); } else cancion.volume += Math.sign(d) * 0.05;
+    }, 30);
+    return;
+  }
+  const ahora = actual();
+  ahora.currentTime = antes.currentTime;
+  if (muda) return;
+  ahora.addEventListener('playing', () => { if (actual() === ahora) antes.pause(); }, { once: true });
+  poner(ahora);
 }
-const tocaMusica = () => $('antesala').hidden && (paso === 0 || (paso === 4 && video.ended));
+const tocaMusica = () => $('antesala').hidden && (paso < 4 || video.ended);
 const pasos = [
   ['Paso 1 de 3', 'Pulsa el botón rojo'],
   ['Paso 2 de 3', 'Sube la palanca roja'],
@@ -298,7 +313,7 @@ const pasos = [
 ];
 let paso = 0;
 // Presentación del paso 3: [segundo, fase], a la par que la voz
-const guion = [[3.4, 2], [4.4, 3], [6.75, 0], [7.05, 0], [7.2, 4], [12.94, 5], [15.88, 6], [19.1, 7]];
+const guion = [[3.4, 2], [4.4, 3], [6.75, 0], [7.05, 0], [7.2, 4], [12.69, 5], [15.55, 6], [18.78, 7]];
 let relojes = [], nevando = 0;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 function fase(n) {
@@ -348,25 +363,27 @@ const haz = {
     $('antesala').hidden = true;
     document.title = '¡Feliz trasto nuevo 2027!';
     document.querySelector('meta[name="theme-color"]').content = '#ffee00';
+    if (!hayVolumen) bajita.load();
     sonar(true);
   },
   silenciar: () => {
     muda = !muda;
     $('musica').setAttribute('aria-pressed', muda);
-    if (muda) cancion.pause(); else if (tocaMusica()) sonar();
+    if (muda) callar(); else if (tocaMusica()) sonar();
   },
-  enchufar: () => { irseLaLuz(); ir(1); },
-  subir: () => { if (paso === 2) { voz.currentTime = 0; poner(voz); } ir(paso + 1); },
-  verVideo: () => { voz.pause(); ir(4); video.currentTime = 0; poner(video); },
+  enchufar: () => ir(1),
+  subir: () => { if (paso === 2) { voz.currentTime = 0; poner(voz); bajar(true); } ir(paso + 1); },
+  verVideo: () => { voz.pause(); callar(); bajar(false); callar(); ir(4); video.currentTime = 0; poner(video); },
   tocar: () => { if (video.paused) poner(video); else video.pause(); },
   ampliar: () => { const si = $('caja').className !== 'mt-grande'; grande(si); if (si) poner(video); },
   reiniciar: () => { video.pause(); grande(false); ir(0); sonar(true); }
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-haz]'); if (b) haz[b.dataset.haz](); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') grande(false); });
-video.onplay = () => { $('play').style.opacity = 0; delete document.body.dataset.fin; cancion.pause(); };
+video.onplay = () => { $('play').style.opacity = 0; delete document.body.dataset.fin; callar(); };
+voz.onended = () => { if (paso === 3) bajar(false); };
 video.onended = () => { document.body.dataset.fin = ''; sonar(true); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) cancion.pause(); else if (tocaMusica()) sonar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) callar(); else if (tocaMusica()) sonar(); });
 video.onpause = () => { $('play').style.opacity = 1; };
 ir(0);
 </script>
